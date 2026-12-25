@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';
 import { turnosLibres, type Franja } from '../lib/disponibilidad.ts';
+import { contactoReserva } from '../lib/demo.ts';
 import { partesLocales, sumarDias } from '../lib/tiempo.ts';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:54421';
@@ -88,9 +89,13 @@ test('agenda_ocupada no expone datos personales', opciones, async () => {
   assert.deepEqual(Object.keys(data[0]).sort(), ['fin', 'inicio', 'profesional_id']);
 });
 
-test('reservar un horario libre funciona y el mismo horario después falla con TAL05', opciones, async () => {
+test('la demo reserva con un contacto ficticio y rechaza duplicar el horario con TAL05', opciones, async () => {
   const [inicio] = await primerLibre();
-  const primero = await reservar(inicio, '0981999001');
+  const contacto = contactoReserva(true, { nombre: '', telefono: '', correo: null });
+  const primero = await anon.rpc('reservar_turno', {
+    p_slug: SLUG, p_servicio: CORTE, p_profesional: RAMON, p_inicio: inicio.toISOString(),
+    p_nombre: contacto.nombre, p_telefono: contacto.telefono, p_correo: contacto.correo,
+  });
   assert.equal(primero.error, null, primero.error?.message);
   assert.equal(primero.data[0].estado, 'confirmada');
   assert.match(primero.data[0].codigo, /^[0-9A-F]{8}$/);

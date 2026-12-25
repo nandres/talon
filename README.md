@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nandres/talon/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nandres/talon/actions/workflows/ci.yml)
 
-Turnos en línea para negocios de barrio. Cada negocio tiene su vidriera: el cliente elige servicio, profesional y horario, paga la seña si hace falta y se lleva su número. Detrás del mostrador, el equipo ve la agenda del día, mueve turnos y sigue los avisos que salen por WhatsApp.
+Turnos en línea para negocios de barrio. Cada negocio tiene su vidriera: el cliente elige servicio, profesional y horario, paga la seña si hace falta y se lleva su número. Detrás del mostrador, el equipo ve la agenda del día, mueve turnos y consulta los avisos simulados de WhatsApp.
 
 **En línea:** https://talon-turnos.vercel.app · panel en [/panel/entrar](https://talon-turnos.vercel.app/panel/entrar), con cuentas de demostración
 
@@ -12,15 +12,17 @@ Turnos en línea para negocios de barrio. Cada negocio tiene su vidriera: el cli
 
 ## Qué hace
 
+En la demo, el servidor genera contactos ficticios y descarta cualquier dato de contacto aportado desde el formulario. El panel oculta los contactos anteriores. La demo se reinicia cada noche y tanto los pagos como WhatsApp son simulados.
+
 **Para el cliente**
 - Elige servicio, profesional (o "quien esté libre") y un horario entre los que de verdad están libres.
-- Recibe su número y un enlace para consultar el turno. Si el local pide seña, la paga desde ahí.
-- Le llega la confirmación, un recordatorio el día anterior y un aviso si le mueven o cancelan el turno.
+- Recibe su número y un enlace para consultar el turno. Si el local pide seña, puede simular el pago desde ahí.
+- Puede consultar la confirmación y los cambios en el enlace de su turno. WhatsApp se simula en el panel y no se envían mensajes reales.
 
 **Para el negocio**
 - Agenda por día (una columna por profesional, con horario de atención, bloqueos y la hora actual) y por semana.
 - Ficha de cada turno: marcar atendido o ausente, cancelar, cobrar la seña en el local o **mover el turno** a otro hueco.
-- Bandeja con los mensajes tal como los recibe el cliente.
+- Bandeja con vistas previas de mensajes sin datos personales. Los avisos pendientes se pueden simular desde el panel antes del reinicio nocturno.
 - Catálogo editable: servicios y precios, quién hace qué y horarios semanales.
 - Varios negocios en la misma base, cada uno con su dueño y su equipo.
 
@@ -64,7 +66,7 @@ Para entrar al panel, `/panel/entrar` tiene botones con las cuentas de la demo.
 
 ```bash
 npm run typecheck
-npm test        # 35 pruebas: disponibilidad, RLS, concurrencia, panel, pagos y cola
+npm test        # 38 pruebas: privacidad, disponibilidad, RLS, concurrencia, panel, pagos y cola
 npm run build
 ```
 
@@ -74,4 +76,4 @@ Las capturas de `docs/` salen de la versión compilada (`npm run build && npm st
 npm run capturas -- --restaurar-demo   # rehace la demo local y guarda las 10 capturas en docs/
 ```
 
-Hecho por **Marcos Arellano** · [marcos-arellano.vercel.app](https://marcos-arellano.vercel.app)
+Hecho por **Marcos Arellano** · [marcosarellano.vercel.app](https://marcosarellano.vercel.app)

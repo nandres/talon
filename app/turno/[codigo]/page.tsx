@@ -27,10 +27,10 @@ export default async function MiTurno({ params, searchParams }: { params: Promis
   const zona = t.zona_horaria;
   const vigente = t.estado === 'pendiente_pago' && t.expira_en && Date.parse(t.expira_en) > Date.now();
   const mensaje = (() => {
-    if (t.estado === 'confirmada') return vuelta === 'aprobado' ? 'Recibimos la seña: tu turno quedó confirmado. Te llega la confirmación por WhatsApp.' : 'Tu turno está confirmado. Te mandamos un recordatorio el día anterior.';
+    if (t.estado === 'confirmada') return vuelta === 'aprobado' ? 'Seña simulada aprobada. Tu turno está confirmado.' : 'Tu turno está confirmado. Los avisos de WhatsApp son simulados.';
     if (t.estado === 'completada') return 'Este turno ya fue atendido. ¡Gracias por venir!';
     if (t.estado === 'ausente') return 'Este turno figura como no asistido.';
-    if (t.pago === 'reintegrar') return 'El pago llegó después de que se liberara el horario. El local te va a devolver la seña.';
+    if (t.pago === 'reintegrar') return 'El pago llegó después de que se liberara el horario. La devolución figura como simulada.';
     if (t.estado === 'cancelada') return 'Este turno fue cancelado.';
     if (vigente) return vuelta === 'rechazado' ? 'El pago no se aprobó. Podés intentarlo de nuevo mientras el horario siga reservado.' : `Falta la seña para confirmarlo. Te guardamos el horario hasta las ${hora(t.expira_en!, zona)}.`;
     return 'Venció el plazo para pagar la seña y el horario se liberó.';
@@ -43,7 +43,7 @@ export default async function MiTurno({ params, searchParams }: { params: Promis
       </nav>
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-[8vh] sm:px-8">
         <TalonVaho numero={numeroTalon(t.numero)} enfocar={false}>
-          <p className="mt-6 text-[1.15rem] font-medium">{t.cliente}, {t.servicio.toLowerCase()} con {t.profesional}</p>
+          <p className="mt-6 text-[1.15rem] font-medium">{t.servicio} con {t.profesional}</p>
           <p className="mt-1 text-[color:var(--texto-2)] first-letter:uppercase">{fechaLarga(t.inicio, zona)} · {hora(t.inicio, zona)} a {hora(t.fin, zona)}</p>
           <p className="mt-4 text-[.95rem]">Código <span className="font-semibold tracking-[.12em]">{t.codigo}</span></p>
           <div className="filete mx-auto my-5 max-w-xs" />
@@ -52,7 +52,7 @@ export default async function MiTurno({ params, searchParams }: { params: Promis
           {(t.estado === 'cancelada' || (t.estado === 'pendiente_pago' && !vigente)) && (
             <Link href={`/${t.slug}`} className="mt-5 inline-block font-medium text-[color:var(--acento)] underline decoration-1 underline-offset-4">Sacar otro turno</Link>
           )}
-          {t.sena_gs > 0 && t.estado === 'confirmada' && <p className="mt-3 text-[.88rem] text-[color:var(--texto-2)]">Seña pagada: {guaranies(t.sena_gs)}</p>}
+          {t.sena_gs > 0 && t.estado === 'confirmada' && <p className="mt-3 text-[.88rem] text-[color:var(--texto-2)]">Seña simulada: {guaranies(t.sena_gs)}</p>}
         </TalonVaho>
       </main>
     </Escaparate>

@@ -21,6 +21,9 @@ export default async function Inicio() {
           <p className="vd-sombra mt-5 max-w-[34ch] text-[clamp(1.15rem,2.4vw,1.45rem)] leading-snug">
             Turnos en línea para negocios de barrio. El cliente elige servicio, profesional y horario, y se lleva su número.
           </p>
+          <Link href="/panel/entrar" className="vidrio mt-6 inline-flex items-center gap-3 px-5 py-3 font-medium transition-transform hover:-translate-y-1">
+            Probar el panel del negocio <span aria-hidden>→</span>
+          </Link>
         </Aparecer>
       </header>
 
@@ -49,7 +52,7 @@ export default async function Inicio() {
             </li>
           ))}
         </ul>
-        <p className="vd-sombra mt-10 text-[.9rem] text-[color:var(--texto-2)]">Negocios, personas y fotos son ficticios. Las fotos fueron generadas con IA.</p>
+        <p className="vd-sombra mt-10 text-[.9rem] text-[color:var(--texto-2)]">La demo usa contactos ficticios. Los pagos y los avisos de WhatsApp son simulados. Las fotos fueron generadas con IA.</p>
       </main>
     </Escaparate>
   );

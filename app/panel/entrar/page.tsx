@@ -18,7 +18,7 @@ export default function Entrar() {
           <Aparecer i={8}>
             <div className="filete mt-6 max-w-md" />
             <p className="vd-sombra mt-4 max-w-[40ch] text-[1.1rem] leading-snug text-[color:var(--texto-2)]">
-              La agenda del día, los turnos de la semana, los avisos que salen por WhatsApp y el catálogo del local.
+              La agenda del día, los turnos de la semana, los avisos simulados de WhatsApp y el catálogo del local.
             </p>
           </Aparecer>
         </div>

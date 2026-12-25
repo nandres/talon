@@ -196,14 +196,20 @@ export default function Reserva({ negocio, servicios, profesionales, ofertas }: 
             </AnimatePresence>
             <div className="filete my-5" />
             <form action={enviar} className="grid gap-3">
-              <fieldset disabled={!turno || enviando} className="grid gap-3 disabled:opacity-60">
-                <label className="sr-only" htmlFor="nombre">Nombre y apellido</label>
-                <input id="nombre" name="nombre" className="campo" placeholder="Nombre y apellido" autoComplete="name" required minLength={2} maxLength={80} />
-                <label className="sr-only" htmlFor="telefono">Celular (WhatsApp)</label>
-                <input id="telefono" name="telefono" className="campo" placeholder="Celular (WhatsApp)" autoComplete="tel" inputMode="tel" required pattern="[\d\s\(\)\+\.\-]{7,20}" />
-                <label className="sr-only" htmlFor="correo">Correo (opcional)</label>
-                <input id="correo" name="correo" className="campo" placeholder="Correo (opcional)" autoComplete="email" type="email" maxLength={120} />
-              </fieldset>
+              {negocio.demo ? (
+                <p className="leading-relaxed text-[color:var(--texto-2)]">
+                  Te asignamos un contacto ficticio al reservar. La demo se reinicia cada noche. Los pagos y los avisos de WhatsApp son simulados.
+                </p>
+              ) : (
+                <fieldset disabled={!turno || enviando} className="grid gap-3 disabled:opacity-60">
+                  <label className="sr-only" htmlFor="nombre">Nombre y apellido</label>
+                  <input id="nombre" name="nombre" className="campo" placeholder="Nombre y apellido" autoComplete="name" required minLength={2} maxLength={80} />
+                  <label className="sr-only" htmlFor="telefono">Celular (WhatsApp)</label>
+                  <input id="telefono" name="telefono" className="campo" placeholder="Celular (WhatsApp)" autoComplete="tel" inputMode="tel" required pattern="[\d\s\(\)\+\.\-]{7,20}" />
+                  <label className="sr-only" htmlFor="correo">Correo (opcional)</label>
+                  <input id="correo" name="correo" className="campo" placeholder="Correo (opcional)" autoComplete="email" type="email" maxLength={120} />
+                </fieldset>
+              )}
               {servicio && (
                 <div className="mt-1 grid gap-1 text-[.95rem]">
                   <p className="flex justify-between text-[color:var(--texto-2)]"><span>Total</span><span className="tabular-nums">{guaranies(servicio.precio_gs)}</span></p>
@@ -318,15 +324,16 @@ function Comprobante({ talon, negocio, servicio, profesional }: { talon: Talon; 
       {pendiente ? (
         <>
           <p className="mx-auto max-w-[40ch] text-[.95rem] leading-relaxed text-[color:var(--texto-2)]">
-            Te guardamos el horario 15 minutos. Pagá la seña de <strong className="text-[color:var(--texto)]">{guaranies(talon.senaGs)}</strong> para confirmarlo; si no, se libera.
+            Te guardamos el horario 15 minutos. Simulá el pago de la seña de <strong className="text-[color:var(--texto)]">{guaranies(talon.senaGs)}</strong> para confirmarlo; si no, se libera.
           </p>
           <BotonPagar codigo={talon.codigo} montoGs={talon.senaGs} />
         </>
       ) : (
-        <p className="mx-auto max-w-[40ch] text-[.95rem] leading-relaxed text-[color:var(--texto-2)]">Quedó confirmado. Te mandamos la confirmación por WhatsApp y un recordatorio el día anterior.</p>
+        <p className="mx-auto max-w-[40ch] text-[.95rem] leading-relaxed text-[color:var(--texto-2)]">Turno confirmado. Podés consultar el estado en el enlace de abajo. Los avisos de WhatsApp son simulados.</p>
       )}
       <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[.95rem] font-medium">
         <a href={`/turno/${talon.codigo}`} className="text-[color:var(--acento)] underline decoration-1 underline-offset-4">Guardar el enlace de mi turno</a>
+        {negocio.demo && <a href="/panel/entrar" className="text-[color:var(--acento)] underline decoration-1 underline-offset-4">Probar el panel del negocio</a>}
         <button type="button" onClick={() => location.reload()} className="text-[color:var(--texto-2)] underline decoration-1 underline-offset-4">Sacar otro turno</button>
       </div>
     </TalonVaho>

@@ -407,7 +407,7 @@ function Mover({ slug, zona, reserva: r, nombres, ofertas, onListo }: {
         </div>
       )}
       {dias && !dias.some(d => d.turnos.length) && <p className="text-[.9rem] text-[color:var(--texto-2)]">No hay huecos en las próximas tres semanas.</p>}
-      <p className="text-[.82rem] text-[color:var(--texto-2)]">Tocá un horario para mover el turno. Al cliente le llega un aviso por WhatsApp.</p>
+      <p className="text-[.82rem] text-[color:var(--texto-2)]">Tocá un horario para mover el turno. Se prepara un aviso simulado de WhatsApp.</p>
       {error && <p role="alert" className="text-[.92rem] text-[color:var(--aviso)]">{error}</p>}
     </div>
   );

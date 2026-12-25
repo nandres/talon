@@ -126,14 +126,13 @@ try {
   await ir('/');
   await foto('inicio');
 
-  // El teléfono usa el prefijo 0000, que no existe en Paraguay: ninguna captura muestra un número de alguien.
+  // La demo genera un contacto ficticio en el servidor.
   await ir('/la-navaja');
   await js(AYUDA + `
     boton('Corte y barba').click(); await esperar(2500);
     boton('Tati').click(); await esperar(2500);
     [...document.querySelectorAll('[aria-label="Día"] button:not([disabled])')][2].click(); await esperar(1200);
     horas()[2].click(); await esperar(600);
-    escribir('nombre', 'Marta Ramírez'); escribir('telefono', '0000 555 321');
     window.scrollTo(0, document.getElementById('t-servicio').getBoundingClientRect().top + scrollY - 40); await esperar(600);`);
   await foto('reserva');
 

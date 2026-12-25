@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { sesionActual } from '@/lib/supabase/servidor';
 import { diaSemana, localAUtc, partesLocales, sumarDias } from '@/lib/tiempo';
 import { leerRango, type BloqueoPanel, type FranjaPanel, type ReservaPanel } from '@/lib/agenda';
+import { contactoAgenda } from '@/lib/demo';
 import Agenda from './Agenda';
 
 export const metadata = { title: 'Agenda' };
@@ -42,7 +43,7 @@ export default async function PaginaAgenda({ params, searchParams }: { params: P
 
   const listaReservas: ReservaPanel[] = (reservas.data ?? []).map(r => {
     const { inicio, fin } = leerRango(r.periodo);
-    const cliente = r.clientes as unknown as { nombre: string; telefono: string; correo: string | null };
+    const cliente = contactoAgenda(negocio.demo, r.numero, r.clientes as unknown as { nombre: string; telefono: string; correo: string | null });
     return {
       id: r.id, numero: r.numero, codigo: r.codigo, estado: r.estado, inicio, fin,
       precioGs: Number(r.precio_gs), senaGs: Number(r.sena_gs), expiraEn: r.expira_en,

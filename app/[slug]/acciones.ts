@@ -1,5 +1,6 @@
 'use server';
 
+import { contactoReserva } from '@/lib/demo';
 import { clientePublico } from '@/lib/supabase/publico';
 import { turnosLibres, unirPorHorario, type Franja } from '@/lib/disponibilidad';
 import { partesLocales, sumarDias } from '@/lib/tiempo';
@@ -77,12 +78,14 @@ export async function reservar(p: PedidoReserva): Promise<Resultado<Talon>> {
   }
   if (Number.isNaN(Date.parse(p.inicio))) return { ok: false, error: MENSAJES.TAL02 };
 
-  const db = clientePublico();
+  const { db, negocio } = await negocioPorSlug(p.slug);
+  if (!negocio) return { ok: false, error: MENSAJES.TAL01 };
+  const contacto = contactoReserva(negocio.demo, p);
   let ultimoError = MENSAJES.TAL05;
   for (const profesionalId of p.profesionales) {
     const { data, error } = await db.rpc('reservar_turno', {
       p_slug: p.slug, p_servicio: p.servicioId, p_profesional: profesionalId, p_inicio: p.inicio,
-      p_nombre: p.nombre.slice(0, 80), p_telefono: p.telefono.slice(0, 20), p_correo: p.correo.slice(0, 120) || null,
+      p_nombre: contacto.nombre, p_telefono: contacto.telefono, p_correo: contacto.correo,
     });
     if (!error && data?.[0]) {
       const r = data[0];

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { sesionActual } from '@/lib/supabase/servidor';
+import { mensajeVisible } from '@/lib/demo';
 import { hora } from '@/lib/formato';
 import { partesLocales } from '@/lib/tiempo';
 import EnviarAhora from './EnviarAhora';
@@ -27,8 +28,9 @@ export default async function Mensajes({ params, searchParams }: { params: Promi
   const m = sesion?.membresias.find(x => x.negocios.slug === slug);
   if (!sesion || !m) notFound();
 
-  const { data: negocio } = await sesion.db.from('negocios').select('zona_horaria').eq('id', m.negocio_id).single();
-  const zona = negocio?.zona_horaria ?? 'America/Asuncion';
+  const { data: negocio } = await sesion.db.from('negocios').select('zona_horaria, demo').eq('id', m.negocio_id).single();
+  if (!negocio) notFound();
+  const zona = negocio.zona_horaria ?? 'America/Asuncion';
 
   let consulta = sesion.db.from('mensajes')
     .select('id, tipo, canal, destino, cuerpo, estado, programado_para, enviado_en, reservas(numero)')
@@ -54,7 +56,7 @@ export default async function Mensajes({ params, searchParams }: { params: Promi
       <aside className="vidrio h-fit p-5 lg:sticky lg:top-6">
         <h1 className="font-rotulo text-[2rem] italic leading-tight">Mensajes</h1>
         <p className="mt-2 text-[.95rem] leading-snug text-[color:var(--texto-2)]">
-          Lo que el sistema le manda a cada cliente por WhatsApp: la confirmación al reservar, el recordatorio un día antes y los avisos de cambios.
+          Confirmaciones, recordatorios y cambios de horario. En esta demo los avisos se simulan y los contactos se ocultan.
         </p>
         <dl className="mt-5 grid grid-cols-2 gap-3">
           <div><dt className="etq !text-[.68rem]">Por salir</dt><dd className="font-rotulo text-[1.6rem] italic">{enCola ?? 0}</dd></div>
@@ -70,27 +72,31 @@ export default async function Mensajes({ params, searchParams }: { params: Promi
             </Link>
           ))}
         </nav>
-        <p className="mt-5 text-[.82rem] leading-snug text-[color:var(--texto-2)]">Un proceso programado los manda cuando les toca. En la demo el canal es simulado: no sale nada a WhatsApp, pero se ve qué recibiría el cliente.</p>
+        <p className="mt-5 text-[.82rem] leading-snug text-[color:var(--texto-2)]">Podés procesar ahora los avisos pendientes. La cola se revisa automáticamente una vez al día. No se envían mensajes a WhatsApp.</p>
       </aside>
 
       <section className="grid content-start gap-2.5" aria-label="Lista de mensajes">
-        {(mensajes ?? []).map(x => (
-          <article key={x.id} className="vidrio grid gap-2 p-4 sm:grid-cols-[9rem_1fr]">
-            <div className="text-[.85rem]">
-              <p className="font-medium">{TIPOS[x.tipo] ?? x.tipo}</p>
-              <p className="tabular-nums text-[color:var(--texto-2)]">{x.destino}</p>
-              <p className="mt-1 tabular-nums text-[color:var(--texto-2)]">
-                {x.estado === 'enviado' && x.enviado_en ? `Salió ${cuando(x.enviado_en)}` : `Sale ${cuando(x.programado_para)}`}
+        {(mensajes ?? []).map(x => {
+          const turno = x.reservas as unknown as { numero: number } | null;
+          const aviso = mensajeVisible(negocio.demo, x, turno?.numero);
+          return (
+            <article key={x.id} className="vidrio grid gap-2 p-4 sm:grid-cols-[9rem_1fr]">
+              <div className="text-[.85rem]">
+                <p className="font-medium">{TIPOS[x.tipo] ?? x.tipo}</p>
+                <p className="tabular-nums text-[color:var(--texto-2)]">{aviso.destino}</p>
+                <p className="mt-1 tabular-nums text-[color:var(--texto-2)]">
+                  {x.estado === 'enviado' && x.enviado_en ? `Salió ${cuando(x.enviado_en)}` : `Sale ${cuando(x.programado_para)}`}
+                </p>
+              </div>
+              {/* Vista previa sin contactos de la demo */}
+              <p className="relative max-w-[60ch] justify-self-start rounded-2xl rounded-tl-sm px-4 py-2.5 text-[.95rem] leading-snug"
+                style={{ background: x.estado === 'enviado' ? 'color-mix(in srgb, var(--acento) 18%, transparent)' : 'rgb(var(--vidrio) / .1)', boxShadow: 'inset 0 0 0 1px var(--linea)' }}>
+                {aviso.cuerpo}
+                <span className="mt-1 block text-right text-[.75rem] text-[color:var(--texto-2)]">{x.estado === 'enviado' ? '✓✓' : x.estado === 'fallido' ? 'No salió' : x.estado === 'enviando' ? 'Saliendo…' : 'En cola'}</span>
               </p>
-            </div>
-            {/* Globo de WhatsApp: el texto tal como lo vería el cliente */}
-            <p className="relative max-w-[60ch] justify-self-start rounded-2xl rounded-tl-sm px-4 py-2.5 text-[.95rem] leading-snug"
-              style={{ background: x.estado === 'enviado' ? 'color-mix(in srgb, var(--acento) 18%, transparent)' : 'rgb(var(--vidrio) / .1)', boxShadow: 'inset 0 0 0 1px var(--linea)' }}>
-              {x.cuerpo}
-              <span className="mt-1 block text-right text-[.75rem] text-[color:var(--texto-2)]">{x.estado === 'enviado' ? '✓✓' : x.estado === 'fallido' ? 'No salió' : x.estado === 'enviando' ? 'Saliendo…' : 'En cola'}</span>
-            </p>
-          </article>
-        ))}
+            </article>
+          );
+        })}
         {!mensajes?.length && <div className="vidrio p-8 text-center text-[color:var(--texto-2)]">No hay mensajes en esta lista.</div>}
       </section>
     </div>
